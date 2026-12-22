@@ -31,5 +31,26 @@
 
 - first commit on main ("Project: add README"), then I created develop from main and put it as default branch
 
+
+- I created the branch projet-setup from develop to write this journal, so I don't work directly on develop
+- I wrote the journal in VS Code with the screenshots inside, then I did Commit & Push from the Source Control panel ("Project: add work journal for day 1")
+
+![alt text](image.png)
+
+- I created the virtual environment (venv) and installed the libraries: pandas, numpy, scikit-learn, matplotlib, jupyter, mlflow, fastapi, uvicorn, requests, pytest, httpx
+- venv is not pushed to GitHub, we add the .gitignore tomorrow
+
+![alt text](image-5.png)
+
+![alt text](image-6.png)
+
+![alt text](image-8.png)
+
+![alt text](image-7.png)
+
+- I sent the tasks of today to Aline
+- we use the same versions: Python 3.12.10, scikit-learn 1.10.0, mlflow 3.19.0
+- I pushed the journal
+
 ### Aline
-- 
+-
