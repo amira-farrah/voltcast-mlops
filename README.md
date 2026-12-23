@@ -3,6 +3,7 @@
 MLOps project - Polytechnique Sousse - 2026-2027
 
 Students: Amira Farrah, Aline Aloulou Mahjoub
+
 Teacher: Mr. Bilel Amdouni
 
 We predict the electricity consumption of Tetouan city (Morocco) from the weather and the hour, to see the summer peaks before they happen.
