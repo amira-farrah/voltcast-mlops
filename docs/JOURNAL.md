@@ -127,7 +127,6 @@
 
 ![alt text](image-17.png)
 
-- I created the branch projet-modele for the data preparation and the first model
 
 - I wrote data/prepare_data.py: it reads the csv, gives simple names to the columns, adds the date features (hour, day of week, month, weekend, Ramadan) and splits the data by time: January to September for training, October to December for testing
 
