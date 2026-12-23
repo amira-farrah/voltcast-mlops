@@ -1,0 +1,17 @@
+# python environment and cache (never in git)
+venv/
+__pycache__/
+.pytest_cache/
+
+# local mlflow files
+mlruns/
+mlartifacts/
+mlflow.db
+
+# models (too big, we rebuild them)
+api/model/
+*.pkl
+
+# secrets
+.env
+token.txt
