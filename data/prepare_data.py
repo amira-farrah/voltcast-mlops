@@ -28,7 +28,7 @@ def load_data(path=CSV_PATH):
 def add_date_features(df):
     # build the date features: the model cannot read a date directly
     df["hour"] = df["datetime"].dt.hour
-    df["day_of_week"] = df["datetime"].dt.dayofweek          # 0 = monday, 6 = sunday
+    df["day_of_week"] = df["datetime"].dt.day_of_week          # 0 = monday, 6 = sunday
     df["month"] = df["datetime"].dt.month
     df["is_weekend"] = (df["day_of_week"] >= 5).astype(int)  # saturday or sunday
     # 1 if the day is in Ramadan, else 0
