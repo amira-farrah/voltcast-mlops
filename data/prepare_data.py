@@ -6,8 +6,9 @@ RAMADAN_START = "2017-05-27"
 RAMADAN_END = "2017-06-25"
 # the 5 weather columns, with the same names as in our API
 FEATURES_WEATHER = ["temperature", "humidity", "wind_speed", "general_diffuse_flows", "diffuse_flows"]
-# the columns we build from the date
-FEATURES_DATE = ["hour", "day_of_week", "month", "is_weekend", "is_ramadan"]
+# the columns we build from the date for the model
+# (no month: the test months october-december are never seen in training, so month makes the model worse)
+FEATURES_DATE = ["hour", "day_of_week", "is_weekend", "is_ramadan"]
 FEATURES = FEATURES_WEATHER + FEATURES_DATE
 TARGET = "power_kw"
 def load_data(path=CSV_PATH):
