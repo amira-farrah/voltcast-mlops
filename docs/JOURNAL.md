@@ -55,7 +55,7 @@
 ### Aline
 - I received the invitation from Amira and accepted it
 
-![alt text](<aline-image>)
+![alt text](aline-image.png)
 
 - I joined the repo voltcast-mlops
 
@@ -78,3 +78,15 @@
 - I created my venv with the same versions as Amira
 
 ![alt text](aline-image-6.png)
+
+- I pushed my part of the journal from the terminal ("Project: add Aline notes to journal for day 2")
+
+![alt text](aline-image-7.png)
+
+- I opened a pull request from projet-setup to develop and I asked Amira to review it
+
+
+
+
+
+
