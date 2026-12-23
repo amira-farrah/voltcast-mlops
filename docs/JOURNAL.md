@@ -53,4 +53,28 @@
 - I pushed the journal
 
 ### Aline
--
+- I received the invitation from Amira and accepted it
+
+![alt text](<aline-image>)
+
+- I joined the repo voltcast-mlops
+
+![alt text](aline-image-1.png)
+
+- I cloned the repo on my PC with git clone and I switched to the branch projet-setup
+
+![alt text](aline-image-2.png)
+
+![alt text](aline-image-3.png)
+
+- I checked Docker: docker --version and hello-world work
+
+![alt text](<aline-image-4.png>)
+
+- I pulled the Docker image python 3.12-slim, I already had mlflow v3.17.1 from the labs
+
+![alt text](aline-image-5.png)
+
+- I created my venv with the same versions as Amira
+
+![alt text](aline-image-6.png)
