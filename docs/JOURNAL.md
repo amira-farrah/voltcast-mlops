@@ -1,6 +1,7 @@
 # VoltCast - journal
 
 ## How we work
+
 - every day we write here what we did: Amira first, then Aline
 - we never work directly on develop or main, always on our own branch (projet-...)
 - before starting, we pull develop to have the last work of the other one
@@ -13,6 +14,7 @@
 ## 22/12/2026
 
 ### Amira
+
 - I registered our subject in the prof's sheet: "VoltCast – Electricity demand forecasting for summer peaks"
 
 ![alt text](image-1.png)
@@ -30,7 +32,6 @@
 ![alt text](image-4.png)
 
 - first commit on main ("Project: add README"), then I created develop from main and put it as default branch
-
 
 - I created the branch projet-setup from develop to write this journal, so I don't work directly on develop
 - I wrote the journal in VS Code with the screenshots inside, then I did Commit & Push from the Source Control panel ("Project: add work journal for day 1")
@@ -53,6 +54,7 @@
 - I pushed the journal
 
 ### Aline
+
 - I received the invitation from Amira and accepted it
 
 ![alt text](aline-image.png)
@@ -69,7 +71,7 @@
 
 - I checked Docker: docker --version and hello-world work
 
-![alt text](<aline-image-4.png>)
+![alt text](aline-image-4.png)
 
 - I pulled the Docker image python 3.12-slim, I already had mlflow v3.17.1 from the labs
 
@@ -85,14 +87,80 @@
 
 - I opened a pull request from projet-setup to develop and I asked Amira to review it
 
-
 ## 23/12/2026
 
 ### Amira
-- 
+
+- I checked Aline's pull request #1 (journal), left a comment and merged it into develop
+- I pulled develop in VS Code to get Aline's work
+- I opened the journal in a second VS Code window (git worktree) so I can write my notes after each step
+
+![alt text](image-9.png)
+
+- I created the branch projet-structure from develop for the base of the project (gitignore, data, requirements, README)
+
+![alt text](image-10.png)
+
+- I added the .gitignore so venv, mlflow files, models and secrets are never pushed
+
+![alt text](image-11.png)
+
+- I added the dataset in data/tetouan_power.csv (the Tetouan 2017 file we kept since day 1)
+
+![alt text](image-12.png)
+
+- I added requirements.txt with the exact versions of our libraries, so Aline and the Docker image use the same ones
+
+![alt text](image-13.png)
+
+![alt text](image-14.png)
+
+- I updated the README with the project, our names, the teacher and the data
+
+![alt text](image-15.png)
+
+- I opened a pull request from projet-structure to develop (base of the project) and asked Aline to check it
+
+![alt text](image-16.png)
+
+- I created the branch projet-modele for the data preparation and the first model
+
+![alt text](image-17.png)
+
+- I created the branch projet-modele for the data preparation and the first model
+
+- I wrote data/prepare_data.py: it reads the csv, gives simple names to the columns, adds the date features (hour, day of week, month, weekend, Ramadan) and splits the data by time: January to September for training, October to December for testing
+
+![alt text](image-18.png)
+
+- I ran it: 52416 rows, 39312 for train, 13104 for test, 4320 rows in Ramadan (30 days x 144 lines per day)
+
+![alt text](image-19.png)
+
+- pandas showed a warning: dt.dayofweek is old in pandas 3, so I changed it to dt.day_of_week
+
+![alt text](image-20.png)
+
+- I ran it again: same results and no warning anymore
+
+![alt text](image-21.png)
+
+- I wrote training/train_first.py: it trains a linear regression and a random forest on January to September and tests them on October to December, with 3 metrics (MAE, RMSE, R2)
+
+![alt text](image-22.png)
+
+- first run: linear regression MAE = 3115 kW, R2 = 0.630 and random forest MAE = 3787 kW, R2 = 0.528, so the linear regression was saved as best model
+
+![alt text](image-23.png)
+
+- the forest was worse because of the month column: the test months (10, 11, 12) never appear in the training data, so the model cannot learn them. I removed month from the features
+
+![alt text](image-24.png)
+
+- second run: random forest MAE = 2526 kW, R2 = 0.769 and linear regression MAE = 3321 kW, R2 = 0.583. The random forest is now the best model and it is saved in training/model_first.pkl (not pushed, it is in .gitignore)
+
+![alt text](image-25.png)
 
 ### Aline
+
 -
-
-
-
