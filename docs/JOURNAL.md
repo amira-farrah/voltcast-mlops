@@ -86,7 +86,13 @@
 - I opened a pull request from projet-setup to develop and I asked Amira to review it
 
 
+## 23/12/2026
 
+### Amira
+- 
+
+### Aline
+-
 
 
 
