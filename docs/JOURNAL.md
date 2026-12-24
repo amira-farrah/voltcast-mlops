@@ -161,5 +161,56 @@
 ![alt text](image-25.png)
 
 ### Aline
+- I did my day 2 tasks on 24/12
 
--
+- I was still on the journal branch from yesterday, so I went back to develop before starting
+
+![alt text](aline-image-8.png)
+
+- My journal is on projet-setup but my work today is on another branch, and I didn't want to switch all the time. So I used git worktree: it makes a second folder that always stays on projet-setup
+
+![alt text](aline-image-9.png)
+
+![alt text](aline-image-10.png)
+
+- I did git pull in this folder to get Amira's notes for day 2, now I have her part and her pictures
+
+![alt text](aline-image-11.png)
+
+- Amira asked me to check her pull request #2, it is the base of the project. I opened "Files changed" and I looked at the files: the .gitignore, the dataset, the requirements and the README .I checked that there is no venv and no token in it, everything was good so I left her a comment
+
+![alt text](aline-image-12.png)
+
+- I merged it into develop
+
+![alt text](aline-image-13.png)
+
+![alt text](aline-image-14.png)
+
+![alt text](aline-image-15.png)
+
+- The merge was only on GitHub, so I did git pull on develop to get the base of the project on my PC
+
+![alt text](aline-image-16.png)
+
+- I looked at the history with git log: I can see Amira's commits and my merge of the pull request #2
+
+![alt text](aline-image-17.png)
+
+- I created my branch projet-docker from develop, all my Docker work will be on it
+
+![alt text](aline-image-18.png)
+
+- I started with the .dockerignore. It is like the .gitignore but for Docker: the venv, the data and the secrets don't go in the image, so it stays smaller
+
+![alt text](aline-image-19.png)
+
+- I wrote the first version of the Dockerfile. It starts from python 3.12-slim, installs the requirements, copies the api folder and starts the API with uvicorn on port 8000
+
+![alt text](aline-image-20.png)
+
+- I made one commit for each file and I pushed my branch. I can't build the image for now because the API is not ready, I will do it when Amira pushes app.py
+
+![alt text](aline-image-21.png)
+
+- Next step: build the image and test it when the API is ready
