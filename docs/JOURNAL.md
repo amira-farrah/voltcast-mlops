@@ -289,5 +289,87 @@
 
 ![alt text](image-44.png)
 
+
+- I created the branch projet-api from projet-mlflow for the Registry and the API, so I continue without waiting for the merges
+
+![alt text](image-45.png)
+
+- I wrote register_model.py: it takes the run with the smallest MAE (gradient boosting), registers its model in the MLflow Registry as voltcast-model (version 1) and puts the alias champion on it. The API will load the model by this alias, so we don't need to know the run id
+
+![alt text](image-46.png)
+
+- I pushed the new branch projet-api ("Project: register the best model as champion")
+
+![alt text](image-48.png)
+
+- I wrote deplacer_alias.py: it registers the linear regression as a new version (version 2), moves the alias champion to it, then puts it back on version 1. So we can change the model used by the API without changing the code, just by moving the alias
+
+![alt text](image-47.png)
+
+- in the MLflow interface, voltcast-model has 2 versions and champion is on version 1 (gradient boosting)
+
+![alt text](image-49.png)
+
+- I pushed it ("Project: add script to move the champion alias")
+
+![alt text](image-50.png)
+
+
+- I wrote load_champion.py: it loads the model by its alias (models:/voltcast-model@champion), without knowing the version or the run. It is the gradient boosting, and for a summer evening (15 July 2017, 21:00, 30°C) it predicts 44376 kW, which is above 43000 kW so it will be a "high" risk in the API
+
+![alt text](image-51.png)
+
+- I pushed it ("Project: add script to load the champion")
+
+- I wrote charger_modele.py: it reloads the model of the best run directly from the run (runs:/<id>/model), without the Registry and without training again. The model expects 9 variables, and for a winter night (15 January 2017, 04:00, 8°C) it predicts 20917 kW, so a "low" risk
+
+![alt text](image-52.png)
+
+- I pushed it ("Project: add script to reload a model from its run")
+
+
+- I wrote exporter_modele.py: it takes the champion from the Registry and saves it in the folder api/model with a file version.txt (version 1). Aline's Docker image will copy this folder, so the API in the container does not need the Registry. api/model is in the .gitignore, it is not pushed
+
+![alt text](image-53.png)
+
+- I checked the folder api/model in VS Code: it has the 6 files of the champion (MLmodel, model.pkl, requirements.txt, conda.yaml, python_env.yaml and version.txt). They are grey because api/model is in the .gitignore, so Source Control shows only exporter_modele.py to commit
+
+![alt text](image-54.png)
+
+- I pushed it ("Project: add export of the champion for Docker")
+
+- I wrote api/app.py with FastAPI. It loads the model only once at startup, from the folder api/model or from the Registry (MODEL_URI), and reads the model version. It builds the same features as prepare_data.py (hour, day of week, weekend, Ramadan) and Pydantic checks the values (for example humidity between 0 and 100, temperature between -5 and 50)
+
+![alt text](image-55.png)
+
+- it has 2 routes: GET /health to check the API is alive, and POST /predict that returns the predicted consumption, the risk level (low under 33000 kW, medium under 43000 kW, high above) and the model version
+
+![alt text](image-56.png)
+
+
+- I started the API with uvicorn on port 8000: "Model loaded from: api/model (version 1)" then "Application startup complete"
+
+![alt text](image-57.png)
+
+- I tested the API on the /docs page (Swagger made by FastAPI): POST /predict with a summer evening (15 July 2017, 21:00, 30°C) gives 44376.2 kW, risk "high", model version 1, code 200
+
+![alt text](image-59.png)
+
+- the /docs page also shows the 422 answer (Validation Error) that FastAPI sends when the data is wrong
+
+![alt text](image-58.png)
+
+- I pushed it ("Project: add API with predict and health")
+
+- I wrote tests/test_api.py: it calls the running API with requests, like in Lab 4. /health answers ok, the summer evening gives 44376.2 kW (high), the winter night gives 20916.5 kW (low), and humidity = 150 is refused with code 422 and the message "Input should be less than or equal to 100"
+
+![alt text](image-60.png)
+
+- I pushed it ("Project: add API test script")
+
+- I opened the pull request #5 (projet-api -> develop) and asked Aline to check it. It starts from projet-mlflow, so the order to merge is #3, then #4, then #5. After #5 Aline can build the Docker image with the API
+
+![alt text](image-61.png)
+
 ### Aline
 -
