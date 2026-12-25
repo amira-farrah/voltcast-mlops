@@ -224,6 +224,70 @@
 
 ![alt text](image-27.png)
 
+- I brought develop into my branch projet-modele and pushed it, so my branch has the base of the project
+
+![alt text](image-29.png)
+
+- I opened the pull request #3 (projet-modele -> develop) and asked Aline to check it. In the text I wrote that the commit "update journal for day 2" is in fact the first model, I wrote the wrong message
+
+![alt text](image-28.png)
+
+- I created the branch projet-mlflow from projet-modele, so I can continue without waiting for Aline to merge the pull request #3
+
+- I wrote train_mlflow.py: it trains 3 models and saves each one as a run in MLflow, with its parameters, its results (MAE, RMSE, R2), the data file and its fingerprint (md5), and the model
+
+![alt text](image-30.png)
+
+- results on october-december: linear regression R2 = 0.583, random forest R2 = 0.769, gradient boosting R2 = 0.778 (MAE 2505 kW). Gradient boosting is the best
+
+![alt text](image-31.png)
+
+- I pushed the new branch projet-mlflow ("Project: add 3 compared runs in MLflow")
+
+![alt text](image-32.png)
+
+
+- I wrote lire_runs.py: it reads the 3 runs from MLflow, sorts them by MAE (smallest error first) and shows the best one. Gradient boosting is first with MAE = 2505 kW and R2 = 0.778, then random forest and linear regression
+
+![alt text](image-33.png)
+
+![alt text](image-34.png)
+
+- I pushed it ("Project: add script to read the runs")
+
+![alt text](image-35.png)
+
+- I wrote train_autolog.py: with mlflow.sklearn.autolog(), MLflow saves the parameters, the metrics and the model by itself when fit() runs. It is in another experiment (voltcast-autolog) so it does not mix with our 3 runs. Same random forest, same R2 = 0.769
+
+![alt text](image-36.png)
+
+- I pushed it ("Project: add autolog training")
+
+![alt text](image-37.png)
+
+- I opened the MLflow interface (mlflow ui on port 5000), in "Model training". In the experiment voltcast I see my 3 runs, each one with its model. I added the mae column to compare them: gradient boosting has the smallest error (2505 kW), then random forest (2526 kW), then linear regression (3321 kW)
+
+![alt text](image-39.png)
+
+- I selected the 3 runs and clicked Compare. The chart shows for each run its settings (max_depth, model_type, n_estimators) and its mae, so we can see which settings give the smallest error
+
+
+![alt text](image-40.png)
+
+![alt text](image-41.png)
+
+
+- in the run gradient-boosting, the Artifacts tab shows the model saved by MLflow: model.pkl (700 KB), the MLmodel file that describes it, and the libraries it needs (requirements.txt, conda.yaml, python_env.yaml). It is saved in mlruns on my PC, not on GitHub
+
+![alt text](image-42.png)
+
+- in the experiment voltcast-autolog, the run autolog-random-forest has 15 parameters and the training metrics saved by MLflow without writing log_param or log_metric. The R2 on the training data is 0.970 but only 0.769 on october-december: the model is better on data it already saw, so we always check it on the test months
+
+![alt text](image-43.png)
+
+- I opened the pull request #4 (projet-mlflow -> develop) and asked Aline to check it. This branch starts from projet-modele, so I wrote in it to merge #3 first
+
+![alt text](image-44.png)
 
 ### Aline
 -
