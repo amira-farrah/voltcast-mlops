@@ -214,3 +214,16 @@
 ![alt text](aline-image-21.png)
 
 - Next step: build the image and test it when the API is ready
+
+## 25/12/2026
+
+### Amira
+- before starting, I got Aline's work from GitHub: git fetch and git pull on develop in my work folder (it now has the merge of PR #2), and git pull in the journal folder (her day 2 notes and pictures)
+
+![alt text](image-26.png)
+
+![alt text](image-27.png)
+
+
+### Aline
+-
