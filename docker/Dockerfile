@@ -17,6 +17,9 @@ COPY api/ ./api/
 # where the API finds the model inside the image
 ENV MODEL_URI=api/model
 
+# show the print messages in docker logs right away
+ENV PYTHONUNBUFFERED=1
+
 # the API uses port 8000
 EXPOSE 8000
 
