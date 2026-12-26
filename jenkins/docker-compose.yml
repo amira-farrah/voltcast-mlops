@@ -1,0 +1,21 @@
+# docker-compose.yml - our Jenkins server
+# this name keeps it separate from the Jenkins of the labs
+name: voltcast-jenkins
+
+services:
+  jenkins:
+    build: .
+    container_name: voltcast-jenkins
+    # root, because Jenkins has to use the docker of our PC
+    user: root
+    ports:
+      - "8080:8080"
+    volumes:
+      # the settings and the builds stay here
+      - jenkins-data:/var/jenkins_home
+      # gives Jenkins access to the docker of our PC
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+volumes:
+  jenkins-data:
