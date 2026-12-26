@@ -59,7 +59,7 @@ def risk_level(kw):
 @app.get("/health")
 def health():
     # to check that the API is alive
-    return {"status": "ok"}
+    return {"status": "ko"}
 @app.post("/predict", response_model=Prediction)
 def predict(h: Hour):
     kw = float(model.predict(build_features(h))[0])
