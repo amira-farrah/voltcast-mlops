@@ -469,4 +469,218 @@
 - My tasks of the day are done. The owner tasks for Aline (webhook with her ngrok address, Actions permissions and the merges) wait for her work, so I do them when she is ready
 
 ### Aline
-- 
+what i- I did my day 3 tasks on 26/12
+
+- Amira opened 4 pull requests, I merged them in order because each branch starts from the one before. First #3: the data preparation and the first model. I checked that there is no venv, no model file and no token
+
+![alt text](aline-image-22.png)
+
+- Then #4: the 3 runs in MLflow. The gradient boosting is the best model, with R2 = 0.778
+
+![alt text](aline-image-23.png)
+
+- Then #5: the Registry and the API. This is the one I was waiting for to build my Docker image
+
+![alt text](aline-image-24.png)
+
+- And #6: the drift check and the retraining. It doesn't change my Docker files
+
+![alt text](aline-image-25.png)
+
+- I did git pull on develop, now I have all her work on my PC
+
+![alt text](aline-image-26.png)
+
+![alt text](aline-image-27.png)
+
+- I created the branch projet-cicd from develop, it is for the CI/CD
+
+![alt text](aline-image-28.png)
+
+- The model is not on GitHub, so the CI has to train it. I wrote ci/entrainer_ci.py: it trains the gradient boosting with the same settings as Amira and saves it in api/model with the version "ci"
+
+![alt text](aline-image-29.png)
+
+- I made a second requirements file for the tests, with pytest and httpx. They are not in requirements.txt because the API doesn't need them in the Docker image
+
+![alt text](aline-image-30.png)
+
+- I pushed the 2 files. api/model is not in the commit because of the .gitignore
+
+![alt text](aline-image-31.png)
+
+- I went back to projet-docker and I pulled develop into it to get Amira's API
+
+- I added MODEL_URI in the Dockerfile, it tells the API where the model is in the image
+
+![alt text](aline-image-32.png)
+
+- I built my image voltcast-api:1.0. On day 2 it was not possible because the api folder was missing
+
+![alt text](aline-image-33.png)
+
+- In Docker Desktop I can see my image voltcast-api with the tag 1.0
+
+![alt text](aline-image-47.png)
+
+- I started the container and tested a summer evening on /docs: 44376 kW and the risk is high. The version is "ci" because the model comes from my script
+
+![alt text](aline-image-34.png)
+
+![alt text](aline-image-35.png)
+
+- I also ran test_api.py on the container: high, low and 422 for the wrong humidity, same results as Amira on her PC
+
+![alt text](aline-image-36.png)
+
+- I looked inside the container: there is only the api folder and requirements.txt. The venv and the data are not there, so my .dockerignore works
+
+![alt text](aline-image-37.png)
+
+- I published my image on GHCR, the registry of GitHub. I gave it a new name with docker tag, because the name says where the image goes
+
+![alt text](aline-image-38.png)
+
+![alt text](aline-image-39.png)
+
+- I did the same on Docker Hub. I pasted my tokens in the hidden password field, so they are not in a file or in a screenshot
+
+![alt text](aline-image-40.png)
+
+- Before, the model was inside my image. Now I use Docker Compose to start 2 containers together: the MLflow server and our API. I wrote docker/docker-compose.yml, the API takes the champion model from MLflow
+
+![alt text](aline-image-41.png)
+
+- The MLflow server is empty the first time, so I wrote registry/enregistrer_modele.py. It trains the gradient boosting, registers it as voltcast-model and gives it the alias champion
+
+- On the MLflow page I can see voltcast-model with the alias @champion
+
+![alt text](aline-image-43.png)
+
+![alt text](aline-image-42.png)
+
+- I started the API with Compose. The logs show that the model comes from MLflow (models:/voltcast-model@champion) and no longer from the folder. test_api.py gives high, low and 422, and the version is now 1 and not "ci"
+
+![alt text](aline-image-44.png)
+
+- I deleted the containers with docker compose down and started everything again with one command. The model was still there, because it is saved in the volume
+
+![alt text](aline-image-45.png)
+
+- In Docker Desktop I also see the 2 containers of Compose running together: mlflow on port 5000 and the api on port 8000
+
+![alt text](aline-image-46.png)
+
+- My Docker part is finished and tested, so I opened the pull request projet-docker to develop and I asked Amira to check it
+
+![alt text](aline-image-48.png)
+
+- I went back to projet-cicd. I pulled develop and also my branch projet-docker, because the CI needs my Dockerfile
+
+![alt text](aline-image-49.png)
+
+- I wrote tests/test_ci.py with 5 tests: the API answers, summer evening is high, winter night is low, wrong humidity is refused, and the R2 must be at least 0.70. The last one is the quality gate: a bad model can't pass
+
+![alt text](aline-image-50.png)
+
+- I wrote ci.yml, the pipeline. At each push GitHub trains the model, runs the tests, builds the image and scans it with Trivy. It publishes the image only from develop. I used the full commit id for Trivy, because the old versions of this action were hacked in 2026
+
+![alt text](aline-image-51.png)
+
+- In the Actions tab the 2 jobs are green. The publish step is skipped, because I'm not on develop
+
+![alt text](aline-image-52.png)
+
+![alt text](aline-image-53.png)
+
+![alt text](aline-image-54.png)
+
+- I made a mistake on purpose: I changed "ok" to "ko" in /health. The tests job failed and the image job didn't start, so a broken API can't become an image
+
+![alt text](aline-image-55.png)
+
+![alt text](aline-image-56.png)
+
+![alt text](aline-image-57.png)
+
+![alt text](aline-image-58.png)
+
+- I put "ok" back and pushed again, now the pipeline passes
+
+![alt text](aline-image-59.png)
+
+- I opened the pull request projet-cicd to develop for Amira. She has to merge projet-docker first, because the CI uses my Dockerfile
+
+![alt text](aline-image-60.png)
+
+- I created the branch projet-jenkins from projet-cicd, because Jenkins needs my CI files
+
+![alt text](aline-image-61.png)
+
+- I made the folder jenkins with 3 files: a Dockerfile (Jenkins with python, docker and the plugins), plugins.txt (the list of 10 plugins) and docker-compose.yml (to start the server)
+
+![alt text](aline-image-62.png)
+
+- I started Jenkins with docker compose, the first build took some minutes. I gave it another name because I still have the Jenkins of the labs on my PC
+
+![alt text](aline-image-63.png)
+
+- I opened localhost:8080, unlocked Jenkins and created the admin user. I chose "None" for the plugins because they are already in the image
+
+![alt text](aline-image-64.png)
+
+- I checked the tools inside Jenkins: docker and python work. docker ps shows the Jenkins container itself, so it really uses the docker of my PC
+
+![alt text](aline-image-65.png)
+
+- I wrote the Jenkinsfile. It has the same steps as ci.yml: install, train, test, build the image, and publish only from develop
+
+![alt text](aline-image-66.png)
+
+- I saved my GitHub token in the Credentials of Jenkins with the id github-pat, so it is never written in the Jenkinsfile
+
+- I created a multibranch job: Jenkins looks at all our branches and builds the ones that have a Jenkinsfile. For now it is only projet-jenkins
+
+![alt text](aline-image-67.png)
+
+- My first Jenkins build passed. Publish is skipped because I'm not on develop
+
+![alt text](aline-image-70.png)
+
+![alt text](aline-image-69.png)
+
+- The 5 tests are in the Tests tab, it is the same result as in GitHub Actions
+
+![alt text](aline-image-71.png)
+
+- My Jenkins is on my PC, so GitHub can't reach it. I used ngrok to give it a public address
+
+![alt text](aline-image-72.png)
+
+![alt text](aline-image-73.png)
+
+- Amira added the webhook with my address, because only the owner of the repo can do it. I pushed an empty commit to test, and ngrok shows that GitHub called Jenkins with the code 200
+
+![alt text](aline-image-74.png)
+
+- The build started by itself, I didn't click on anything
+
+![alt text](aline-image-75.png)
+
+![alt text](aline-image-76.png)
+
+- Amira merged my Docker and CI/CD pull requests. The pipeline ran on develop, and this time it published the image on GHCR
+
+![alt text](aline-image-77.png)
+
+![alt text](aline-image-78.png)
+
+- I downloaded this image from GHCR and tested it on my PC: high, low and 422. So the image made by GitHub works like the one I built by hand
+
+![alt text](aline-image-79.png)
+
+- Amira merged my Jenkins pull request. Jenkins started by itself on develop, and this time it published the image on my GHCR
+
+![alt text](aline-image-80.png)
+
+![alt text](aline-image-81.png)
