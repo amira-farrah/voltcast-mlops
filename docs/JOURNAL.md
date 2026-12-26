@@ -462,5 +462,11 @@
 
 ![alt text](image-79.png)
 
+- I opened the pull request #6 (projet-drift -> develop) with Aline as reviewer. It has my 3 new files (enregistrer_local.py, detecter_derive.py, reentrainer.py), drift/requirements-drift.txt and the .gitignore change. It also shows my day 3 commits, because projet-drift starts from projet-api and #3, #4, #5 are not merged yet. The order to merge is #3, #4, #5, then the PRs of Aline, then #6
+
+![alt text](image-80.png)
+
+- My tasks of the day are done. The owner tasks for Aline (webhook with her ngrok address, Actions permissions and the merges) wait for her work, so I do them when she is ready
+
 ### Aline
 - 
