@@ -14,6 +14,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 # now the API code (the model will be in api/model)
 COPY api/ ./api/
 
+# where the API finds the model inside the image
+ENV MODEL_URI=api/model
+
 # the API uses port 8000
 EXPOSE 8000
 
