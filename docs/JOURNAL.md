@@ -440,6 +440,27 @@
 
 - I committed and pushed it on projet-drift with the message "Project: add data drift check"
 
+- Because the data changed, I added drift/reentrainer.py: it trains a new model (the challenger) on more recent data, January to October, and compares it with the champion (version 1, trained on January to September). Both are tested on November and December, that neither of them saw. Result: champion MAE = 2725 kW, challenger MAE = 2700 kW. The challenger is a bit better, so the script registered it as version 4 and moved the alias champion to it. If the challenger was worse, nothing would be registered and the champion would stay the same
+
+![alt text](image-75.png)
+
+- In the MLflow UI voltcast-model now has 4 versions and the alias champion is on version 4. The API takes the champion, so it will use the new model after the next export. The old versions 1, 2 and 3 are still in the registry, so we can move the alias back to version 1 if the new model gives problems
+
+![alt text](image-76.png)
+
+- I committed and pushed it on projet-drift with the message "Project: add retraining with champion and challenger"
+
+- I exported the new champion with registry/exporter_modele.py. It now exports version 4 to api/model/ (on day 3 it was version 1), because the script always takes the model with the alias champion. api/model/ is in .gitignore, so there is nothing to commit for this, the CI and Docker rebuild it
+
+![alt text](image-77.png)
+
+- I started the API again with uvicorn. The first line shows "Model loaded from: api/model (version 4)", so the API now uses the new champion without changing any code in app.py, only by exporting the model again
+
+![alt text](image-78.png)
+
+- I ran tests/test_api.py again with the new model. /health is ok, and /predict now answers model_version '4': summer evening 45521.6 kW (high), winter night 21670.6 kW (low). On day 3 with version 1 it was 44376.2 and 20916.5, so the values moved a little but the risk levels stay the same. The wrong humidity (150) still gives the error 422. So the whole chain works: the data changed, we retrained, the new champion is exported and the API serves it
+
+![alt text](image-79.png)
 
 ### Aline
 - 
