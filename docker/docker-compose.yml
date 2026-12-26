@@ -1,0 +1,37 @@
+# docker-compose.yml - start MLflow and our API together (Lab 5)
+services:
+
+  # 1. the MLflow server, it keeps the models
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.17.1
+    # allowed-hosts: without it MLflow refuses the API (error 403)
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --allowed-hosts mlflow:5000,localhost:5000
+    ports:
+      - "5000:5000"
+    # the volume keeps the models even if we delete the container
+    volumes:
+      - mlflow-data:/mlflow
+
+  # 2. our API
+  api:
+    build:
+      context: ..          # the root of the project, because this file is in docker/
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      # between containers we use the name of the service, not localhost
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      # here the API takes the champion from MLflow, not from the folder
+      MODEL_URI: models:/voltcast-model@champion
+    depends_on:
+      - mlflow
+    # if MLflow is not ready yet, the API stops and tries again
+    restart: on-failure
+
+volumes:
+  mlflow-data:
