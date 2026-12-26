@@ -395,6 +395,50 @@
 
 - I committed and pushed it on projet-drift with the message "Project: add local registration in one step"
 
+- Before installing Evidently I did a test install with pip install --dry-run evidently, to see what pip would install. It adds evidently 0.7.23 and new libraries only, none of our libraries (pandas, numpy, scikit-learn, mlflow, fastapi...) change versions, so the API and Aline's Docker image are not affected
+
+![alt text](image-66.png)
+
+![alt text](image-67.png)
+
+![alt text](image-68.png)
+
+
+- Then I installed Evidently for real with pip install evidently. The install finished with "Successfully installed", and our libraries kept the same versions
+
+- But when I checked it with import evidently I got an ImportError: cannot import name 'infer_dtype_from_object' from pandas. Evidently 0.7.23 (the newest version) does not work with pandas 3 yet, and our model, API and Docker image use pandas 3.1.2. pip freeze shows it was installed, so the problem is the import and not the install
+
+![alt text](image-69.png)
+
+- We decided not to change pandas, because it would change the model, the API and Aline's Docker image only for one extra part. So I removed Evidently and all the libraries it had added (none of them were there before)
+
+![alt text](image-70.png)
+
+- Then I checked that nothing is broken: pip check says "No broken requirements found" and pip freeze shows only pandas 3.1.2 and scipy 1.18.1, so the environment is the same as before. I do the drift check with the KS test of scipy, which was already installed with scikit-learn
+
+![alt text](image-71.png)
+
+- I created the folder drift with drift/requirements-drift.txt. It has only scipy 1.18.1, the library the drift check uses. I put it in a separate file and not in requirements.txt, so the API image and the CI of Aline stay the same
+
+![alt text](image-72.png)
+
+- In .gitignore I added drift/*.html, because the drift report page is rebuilt each time we run the script, so it does not go on GitHub
+
+- I committed and pushed both files on projet-drift with the message "Project: add drift requirements"
+
+
+- I added drift/detecter_derive.py: it compares the weather data the model learned on (January to September) with the new data (October to December). For each column it does a KS test, and if the p-value is under 0.05 the column changed. Result: the 5 weather columns all changed, temperature the most (KS = 0.266) because autumn is colder. So the data that arrives now is not the same as the training data, and the model must be checked again. This is why we do the retraining in the next step
+
+- The script also saves a small report page drift/rapport_derive.html with the same table and the mean of each column before and after (temperature 19.44 then 16.91). The page is in .gitignore because it is rebuilt each time
+
+![alt text](image-73.png)
+
+- In the report we also see that the sun is weaker in autumn: general_diffuse_flows goes from 205.89 to 113.11 and diffuse_flows from 84.04 to 47.98, and the wind is lower (2.13 then 1.45)
+
+![alt text](image-74.png)
+
+
+- I committed and pushed it on projet-drift with the message "Project: add data drift check"
 
 
 ### Aline
