@@ -378,7 +378,24 @@
 ## 26/12/2026
 
 ### Amira
-- 
+
+- I created the branch projet-drift from projet-api, so it already has all my work of day 3 (training, MLflow, registry and API). Today I add the drift check and the retraining on this branch
+
+![alt text](image-62.png)
+
+- I added registry/enregistrer_local.py: it trains the gradient boosting model and registers it in one step with registered_model_name, in its own experiment voltcast-local so lire_runs.py still shows only our 3 runs. It created version 3 of voltcast-model and the champion stays on version 1
+
+![alt text](image-63.png)
+
+- In the MLflow UI the model voltcast-model now has 3 versions and the alias champion is still on version 1, because a new version is not used by the API until we move the alias
+
+![alt text](image-64.png)
+
+![alt text](image-65.png)
+
+- I committed and pushed it on projet-drift with the message "Project: add local registration in one step"
+
+
 
 ### Aline
 - 
