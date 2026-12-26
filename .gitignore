@@ -15,3 +15,6 @@ api/model/
 # secrets
 .env
 token.txt
+
+# drift report (big html page, rebuilt by detecter_derive.py)
+drift/*.html
