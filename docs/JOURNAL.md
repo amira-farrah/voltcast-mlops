@@ -469,7 +469,7 @@
 - My tasks of the day are done. The owner tasks for Aline (webhook with her ngrok address, Actions permissions and the merges) wait for her work, so I do them when she is ready
 
 ### Aline
-what i- I did my day 3 tasks on 26/12
+I did my day 3 tasks on 26/12
 
 - Amira opened 4 pull requests, I merged them in order because each branch starts from the one before. First #3: the data preparation and the first model. I checked that there is no venv, no model file and no token
 
