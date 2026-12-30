@@ -715,7 +715,306 @@ I did my day 3 tasks on 26/12
 
 ![alt text](image-87.png)
 
+- I created the branch projet-k8s from develop for the Kubernetes bonus (Lab 7). Docker and kubectl were installed, minikube was not, so I installed it with winget and reloaded the PATH of the terminal: minikube v1.39.0
 
+![alt text](image-88.png)
+
+![alt text](image-89.png)
+
+- I started a local Kubernetes cluster with minikube start --driver=docker: the cluster runs inside Docker Desktop. The first time it downloaded Kubernetes v1.37.0, so it took some minutes
+
+![alt text](image-90.png)
+
+![alt text](image-91.png)
+
+- minikube status: host, kubelet and apiserver are Running and kubeconfig is Configured, so kubectl can talk to the cluster
+
+![alt text](image-92.png)
+
+
+- kubectl get nodes: our cluster has one node, minikube, Ready, with the role control-plane. It plays both roles: it decides (control plane) and it runs the Pods (worker)
+
+![alt text](image-93.png)
+
+- In the namespace kube-system I see the parts of Kubernetes, all Running: etcd (the database of the cluster), kube-apiserver (the entry point of kubectl), kube-scheduler (chooses where to put the Pods), kube-controller-manager, kube-proxy (the network of the Services) and coredns (the names inside the cluster)
+
+![alt text](image-94.png)
+
+- I wrote k8s/namespace.yaml for our workspace voltcast. In the lab the namespace was made with a command, but the lab says a real project keeps it in a file, so everything can be rebuilt from Git
+
+![alt text](image-95.png)
+
+- kubectl apply -f k8s/namespace.yaml created our namespace voltcast: Kubernetes reads the file and creates what it describes
+
+![alt text](image-96.png)
+
+- I set voltcast as the default namespace of kubectl (set-context), so all the next commands work in our workspace without -n voltcast
+
+![alt text](image-97.png)
+
+- kubectl get namespaces: voltcast is Active, next to the 4 namespaces of Kubernetes itself (default, kube-node-lease, kube-public, kube-system)
+
+![alt text](image-98.png)
+
+![alt text](image-99.png)
+
+- The first docker build failed: Docker Desktop crashed in the middle of pip install, because the PC did not have enough memory with minikube running at the same time (about 2 GB). I restarted Docker Desktop and built the image while minikube was stopped
+
+- docker build -f docker/Dockerfile -t voltcast-api:1.0 . : the image voltcast-api:1.0 is built with the API and the champion version 4 in api/model
+
+![alt text](image-101.png)
+
+![alt text](image-100.png)
+
+- minikube start --driver=docker --cpus=2 --memory=2200 : the cluster started again from the existing minikube container, so the reset of Docker Desktop did not delete it
+
+![alt text](image-102.png)
+
+- kubectl get namespaces : the voltcast namespace is still Active after the restart, no need to create it again
+
+![alt text](image-103.png)
+
+- minikube image load voltcast-api:1.0 failed: there was not enough space on the C: disk, because minikube first saves a copy of the image in its cache folder on C:
+
+![alt text](image-104.png)
+
+- docker save -o D:\voltcast-api.tar voltcast-api:1.0 : I saved the image as a file on D: (about 300 MB), so minikube can load it from D: and does not need to make its own copy on the full C: disk
+
+![alt text](image-105.png)
+
+- minikube image load D:\voltcast-api.tar : no error this time, the image is loaded into the cluster from the file on D:
+
+![alt text](image-106.png)
+
+- minikube image ls | Select-String voltcast : the cluster now has the image docker.io/library/voltcast-api:1.0
+
+![alt text](image-107.png)
+
+- I created k8s/demo/pod.yaml: one Pod made by hand with our image voltcast-api:1.0, only to test it in the cluster (if it dies, nobody makes it again)
+
+![alt text](image-108.png)
+
+- kubectl apply -f k8s/demo/pod.yaml then kubectl get pods -n voltcast : the Pod voltcast-pod is created and Running (1/1, 0 restarts), so the cluster found our image
+
+![alt text](image-109.png)
+
+- kubectl logs voltcast-pod -n voltcast : the API in the Pod loaded the champion model (version 4) from api/model and Uvicorn runs on port 8000
+
+![alt text](image-110.png)
+
+- kubectl describe pod voltcast-pod -n voltcast : the Events show Scheduled, Pulled, Created and Started. Pulled says the image voltcast-api:1.0 was "already present on machine", so the cluster used the image I loaded and did not download anything
+
+![alt text](image-111.png)
+
+- kubectl port-forward pod/voltcast-pod 8000:8000 -n voltcast : the port 8000 of my PC now goes to the Pod in the cluster (this terminal stays busy)
+
+![alt text](image-112.png)
+
+- In a second terminal, python tests/test_api.py through the port-forward: /health is ok, summer evening 45521.6 kW (high), winter night 21670.6 kW (low), both with model version 4, and humidity 150 gives 422. Same answers as the Docker container, so the API works the same in the cluster
+
+![alt text](image-113.png)
+
+- kubectl delete pod voltcast-pod -n voltcast : the Pod is deleted and kubectl get pods shows no resources. Nobody started it again, because a Pod made by hand has no Deployment to watch it
+
+![alt text](image-114.png)
+
+- I created k8s/configmap.yaml: the ConfigMap voltcast-config keeps the setting MODEL_URI = api/model out of the image, so we can change it without building the image again
+
+![alt text](image-115.png)
+
+- kubectl apply -f k8s/configmap.yaml then kubectl describe configmap voltcast-config -n voltcast : the ConfigMap is created and under Data I see MODEL_URI = api/model
+
+![alt text](image-116.png)
+
+- I created k8s/deployment.yaml: the Deployment voltcast-api asks for 2 copies of the API, takes MODEL_URI from the ConfigMap, checks /health (readiness and liveness), and has CPU and memory limits. The update is one Pod after the other, and never less than 2 ready Pods
+
+![alt text](image-117.png)
+
+- kubectl apply -f k8s/deployment.yaml then kubectl rollout status : the Pods became ready one by one (0 of 2, 1 of 2) and then "successfully rolled out", so both Pods passed the /health check
+
+![alt text](image-118.png)
+
+- kubectl get deployment,replicaset,pods -n voltcast : the Deployment made a ReplicaSet (voltcast-api-6458dd65b5), and the ReplicaSet made the 2 Pods. Their names start with the ReplicaSet name. Deployment 2/2 ready, both Pods Running with 0 restarts
+
+![alt text](image-119.png)
+
+- kubectl exec deploy/voltcast-api -n voltcast -- printenv MODEL_URI : inside a Pod MODEL_URI = api/model, so the Pods really take the setting from the ConfigMap
+
+![alt text](image-120.png)
+
+- I created k8s/service.yaml: the Service voltcast-api (type NodePort) gives one stable address and sends the requests to the Pods with the label app: voltcast-api, on the port 30080 of the node
+
+![alt text](image-121.png)
+
+- kubectl apply -f k8s/service.yaml, then get service and get endpointslices : the Service is NodePort 8000:30080 with its own stable address, and the endpointslice lists 2 addresses, one for each Pod. So the Service found the 2 Pods by their label
+
+![alt text](image-122.png)
+
+- I created k8s/client_k8s.py: it sends 20 times the summer evening prediction to the address of the Service, with a new connection each time, so we can see if the Service shares the requests between the 2 Pods
+
+![alt text](image-123.png)
+
+- minikube service voltcast-api -n voltcast --url : it gives the address http://127.0.0.1:55964. On Windows with the Docker driver this terminal must stay open, it is the tunnel to the Service
+
+![alt text](image-124.png)
+
+- python k8s/client_k8s.py http://127.0.0.1:55964 : the 20 predictions through the Service all gave 200 with 45521.6 kW, high, model version 4
+
+![alt text](image-125.png)
+
+- kubectl logs of the 2 Pods, counted by Pod : each Pod answered 10 of the 20 predictions, so the Service shares the requests between the 2 Pods
+
+![alt text](image-126.png)
+
+- docker tag voltcast-api:1.0 voltcast-api:2.0, then docker save to D: and minikube image load : the cluster now has voltcast-api:1.0 and voltcast-api:2.0. It is the same image with a new name, so for Kubernetes it is a new version to roll out
+
+![alt text](image-127.png)
+
+- In k8s/deployment.yaml I changed only the image: voltcast-api:1.0 to voltcast-api:2.0, to update the API in the cluster
+
+![alt text](image-128.png)
+
+- kubectl apply -f k8s/deployment.yaml with the image 2.0, and at the same time 20 predictions with client_k8s.py : all 20 gave 200 during the update, then rollout status says "successfully rolled out". So the API never stopped (no downtime). The model version stays 4 because 2.0 is the version of the image, the model inside is the same
+
+![alt text](image-129.png)
+
+- In the watch terminal (kubectl get pods -w): a new Pod of 2.0 becomes 1/1 Running, and only after that an old Pod of 1.0 goes Terminating, then the same for the second one. This is the RollingUpdate with maxUnavailable 0: never less than 2 ready Pods
+
+![alt text](image-130.png)
+
+- kubectl rollout history and kubectl get replicaset : the Deployment has 2 revisions. The old ReplicaSet (1.0) has 0 Pods but is kept so we can go back, the new one (2.0) has the 2 Pods
+
+![alt text](image-131.png)
+
+- kubectl set image to voltcast-api:9.9, a version that does not exist : the new Pod is 0/1 ErrImagePull, but the 2 old Pods of 2.0 stay 1/1 Running. Kubernetes does not stop the good Pods while the new one is not ready (maxUnavailable 0)
+
+![alt text](image-132.png)
+
+- kubectl rollout status --timeout=30s stops with "timed out": the update to 9.9 cannot finish. But client_k8s.py still gets 20 times 200, because the 2 old Pods keep answering. A bad version does not break the API
+
+![alt text](image-133.png)
+
+- kubectl rollout undo : the Deployment rolled back, rollout status says "successfully rolled out" and the image is voltcast-api:2.0 again. With one command we came back to the last good version
+
+![alt text](image-134.png)
+
+- kubectl scale --replicas=4 : the Deployment went from 2 to 4 Pods, all Running. The 2 new Pods are 50s old, the 2 old ones stayed
+
+![alt text](image-135.png)
+
+- kubectl delete pod voltcast-api-7fb468d8fb-7d6nx : just after, there are 4 Pods again, with a new one voltcast-api-7fb468d8fb-llglv (8s, still 0/1 while it loads the model). The ReplicaSet saw a Pod was missing and made a new one by itself. This is the self-healing, the Pod by hand in step e did not have it
+
+![alt text](image-136.png)
+
+- kubectl apply -f k8s/ : only the deployment is "configured" (the others are unchanged), and we are back to 2 Pods like in the file (replicas: 2). The files in k8s/ are the truth, the scale by hand was only for the test. The demo Pod did not come back because apply does not go into k8s/demo/
+
+![alt text](image-137.png)
+
+- Failure 1 on purpose: in k8s/configmap.yaml I changed MODEL_URI to "missing_model", a folder that does not exist
+
+![alt text](image-138.png)
+
+- kubectl apply -f k8s/configmap.yaml then kubectl rollout restart : the ConfigMap is configured with the wrong value, and the restart makes new Pods that read it
+
+![alt text](image-139.png)
+
+- kubectl get pods : the new Pod is 0/1 Error with 1 restart already (it starts, crashes, Kubernetes starts it again), but the 2 old Pods stay 1/1 Running, so the API still works (maxUnavailable 0)
+
+![alt text](image-140.png)
+
+- kubectl logs <new Pod> --previous : the last line says "No such artifact: 'missing_model'", and the line just above shows it crashes in app.py line 17, mlflow.sklearn.load_model(MODEL_URI). So the reason of the CrashLoopBackOff is the wrong MODEL_URI from the ConfigMap
+
+![alt text](image-141.png)
+
+- Repair: I put MODEL_URI back to "api/model" in k8s/configmap.yaml
+
+![alt text](image-142.png)
+
+- kubectl apply, rollout restart and rollout status : "successfully rolled out", 2 new Pods 1/1 Running with 0 restarts, the Pod in Error is gone. During all the failure the 2 old Pods kept the API running
+
+![alt text](image-143.png)
+
+- Failure 2 on purpose: in k8s/deployment.yaml I changed only the readinessProbe path to /sante, a page that does not exist in our API. The livenessProbe stays on /health
+
+![alt text](image-144.png)
+
+- kubectl apply then kubectl get pods : the new Pod is 0/1 Running with 0 restarts, it never becomes ready. The container works (liveness on /health is ok, so no restart), but the readiness check fails, so the Service sends it no request. The 2 old Pods stay 1/1 and answer
+
+![alt text](image-145.png)
+
+- kubectl describe pod ... | Select-String "Readiness" : the check goes to /sante. The first try says "connection refused" because the API was still starting, then "HTTP probe failed with statuscode: 404" 14 times: the API runs but the page /sante does not exist. So the reason is the wrong path in the readinessProbe
+
+![alt text](image-146.png)
+
+- Repair: I put the readinessProbe path back to /health in k8s/deployment.yaml
+
+![alt text](image-147.png)
+
+- kubectl apply then rollout status : "successfully rolled out" and 2 Pods 1/1 Running. They are the same 2 Pods as before the failure (4 minutes old): the file is again like the last good version, so Kubernetes kept the good Pods and only removed the bad one
+
+![alt text](image-148.png)
+
+- Select-String "image:|path:" k8s/deployment.yaml : the final file has the image 2.0 (what runs now) and /health for both checks, so the 2 failures are fully repaired
+
+![alt text](image-149.png)
+
+- I committed the 6 files with "Project: add Kubernetes manifests (namespace, configmap, deployment, service)" and published the branch projet-k8s. Git Graph shows projet-k8s and origin on the same commit, starting from develop
+
+![alt text](image-150.png)
+
+- I opened the pull request #10 projet-k8s -> develop "Project: add Kubernetes deployment" with Aline as reviewer
+
+![alt text](image-151.png)
+
+- kubectl delete namespace voltcast then minikube stop : everything inside the namespace is deleted and the cluster is stopped to free the memory. The cluster stays on the PC for the demo, and the files in k8s/ can create everything again
+
+![alt text](image-152.png)
+
+- I created the branch projet-notebook from develop (git pull says already up to date) for the notebook of the spec (notebooks/, Lab 1)
+
+- pip install --dry-run ipykernel : everything is "already satisfied", ipykernel 7.4.0 is already in the venv, so nothing is installed and our libraries do not change
+
+![alt text](image-153.png)
+
+- I created notebooks/requirements-notebook.txt with ipykernel==7.4.0: the library only to run the notebook in VS Code, it does not go in the API image
+
+![alt text](image-154.png)
+
+- I created notebooks/voltcast_model.ipynb and chose the kernel venv (Python 3.12.10) of the project, so the notebook uses the same libraries as our scripts
+
+![alt text](image-155.png)
+
+- First cells of the notebook: the title, then the data loaded with our own prepare_data.py. Shape (52416, 14): one line every 10 minutes from 01/01/2017, with the columns we added (hour, day_of_week, month, is_weekend, is_ramadan)
+
+![alt text](image-156.png)
+
+- Cell 2: no missing values. The consumption of zone 1 goes from 13896 to 52204 kW, with a mean of 32345 kW and a median of 32266 kW
+
+![alt text](image-157.png)
+
+- Cell 3, mean consumption by hour: the lowest is at 6h (23204 kW) and the highest at 20h (43823 kW). It goes up from 18h, so the evening is the peak, and this is why the hour is one of our features
+
+![alt text](image-158.png)
+
+- Cell 4: by month, August is the highest (36435 kW) and November the lowest (29002 kW), so summer uses more. During Ramadan the mean is higher (34999 vs 32107 kW), and the temperature is linked to the consumption (correlation 0.44). This is why we kept the temperature and is_ramadan as features
+
+![alt text](image-159.png)
+
+- Cell 5, time split (train January-September 39312 lines, test October-December 13104 lines) and the 2 first models: linear regression MAE 3321 kW, R2 0.583, random forest MAE 2526 kW, R2 0.769. Same numbers as training/train_first.py, because the notebook uses the same prepare_data.py
+
+![alt text](image-160.png)
+
+- Last cell of the notebook, "What we keep": the hour and the season drive the consumption, the random forest is much better than the linear model, and the next step was train_mlflow.py with the gradient boosting that became our champion
+
+![alt text](image-162.png)
+
+- I committed the notebook with "Project: add exploration notebook" and published the branch projet-notebook. Git Graph shows it starts from develop, separate from projet-k8s
+
+![alt text](image-163.png)
+
+- I opened the pull request #11 projet-notebook -> develop "Project: add exploration notebook" with Aline as reviewer
+
+![alt text](image-164.png)
 
 ### Aline
 -
