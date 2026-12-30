@@ -1,0 +1,5 @@
+# namespace.yaml - our own workspace in the cluster (Lab 7: a real project keeps it in a file)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: voltcast
