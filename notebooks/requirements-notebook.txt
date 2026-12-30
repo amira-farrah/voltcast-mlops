@@ -1,0 +1,2 @@
+# library only to run the notebook in VS Code (not in the API image)
+ipykernel==7.4.0
