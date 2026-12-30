@@ -684,3 +684,38 @@ I did my day 3 tasks on 26/12
 ![alt text](aline-image-80.png)
 
 ![alt text](aline-image-81.png)
+
+
+## 30/12/2026
+### Amira
+- I got Aline's work from GitHub: git fetch, then git pull on develop. It brought her Docker, Compose, GitHub Actions and Jenkins files (29 files), and git pull in my journal folder brought her notes and pictures
+
+![alt text](image-81.png)
+
+- On 26/12 I did the owner tasks for Aline, I write them here:
+- Aline sent me her ngrok address. Only the owner of the repo can add a webhook, so I added it in Settings -> Webhooks with the address + /github-webhook/, content type application/json and just the push event
+
+![alt text](image-82.png)
+
+- The first ping gave a 404 because Jenkins was not reachable yet on Aline's side. After she fixed it, I clicked Redeliver and the ping was green: GitHub can now call her Jenkins at each push
+
+![alt text](image-83.png)
+
+![alt text](image-84.png)
+
+- I checked and merged Aline's pull requests #7 (Docker and Compose) and #8 (CI with GitHub Actions). I looked at Files changed first: no venv, no model, no token
+
+![alt text](image-85.png)
+
+- After the merge of #8, the CI on develop failed at "Publish the image" with denied, because the image goes on my GHCR account. I changed Workflow permissions to Read and write and gave the repo voltcast-mlops access to the package voltcast-api. Then I re-ran the failed job and it was green: the image is published on GHCR
+
+![alt text](image-86.png)
+
+- I checked and merged Aline's pull request #9 (Jenkins pipeline with webhook): all checks passed and no conflicts
+
+![alt text](image-87.png)
+
+
+
+### Aline
+-
