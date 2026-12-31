@@ -54,3 +54,10 @@ def test_quality_gate():
     data = add_date_features(load_data())
     _, test = split_by_time(data)
     assert r2_score(test[TARGET], model.predict(test[FEATURES])) >= 0.70
+
+# 6. after a prediction, /metrics must show our counter
+def test_metrics():
+    client.post("/predict", json=SUMMER)
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert "voltcast_predictions_total" in response.text

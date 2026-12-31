@@ -5,7 +5,8 @@ from typing import Literal
 import mlflow
 import mlflow.sklearn
 import pandas as pd
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from mlflow import MlflowClient
 from pydantic import BaseModel, Field
 app = FastAPI(title="VoltCast API")  # the title is shown on the /docs page
@@ -29,6 +30,16 @@ FEATURES = ["temperature", "humidity", "wind_speed", "general_diffuse_flows", "d
 # Ramadan 2017 in Morocco: our data is from 2017
 RAMADAN_START = pd.Timestamp("2017-05-27")
 RAMADAN_END = pd.Timestamp("2017-06-25")
+
+# our numbers for Prometheus
+# how many predictions, for each risk level
+PREDICTIONS = Counter("voltcast_predictions_total", "Number of predictions", ["risk_level"])
+# how long a prediction takes
+LATENCY = Histogram("voltcast_predict_seconds", "Time to answer /predict")
+# which consumption we predict, 33000 and 43000 are our risk limits
+PREDICTED_KW = Histogram("voltcast_predicted_kw", "Predicted consumption in kW",
+                         buckets=[20000, 25000, 30000, 33000, 38000, 43000, 48000, 55000])
+
 # the data we receive, checked automatically (422 if a value is wrong)
 class Hour(BaseModel):
     datetime: DateTime                              # e.g. "2017-07-15T21:00"
@@ -60,7 +71,15 @@ def risk_level(kw):
 def health():
     # to check that the API is alive
     return {"status": "ok"}
+@app.get("/metrics")
+def metrics():
+    # Prometheus reads this page every 5 seconds
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 @app.post("/predict", response_model=Prediction)
 def predict(h: Hour):
-    kw = float(model.predict(build_features(h))[0])
-    return {"predicted_kw": round(kw, 1), "risk_level": risk_level(kw), "model_version": MODEL_VERSION}
+    with LATENCY.time():  # measures the time of the prediction
+        kw = float(model.predict(build_features(h))[0])
+    level = risk_level(kw)
+    PREDICTIONS.labels(risk_level=level).inc()  # +1 for this risk level
+    PREDICTED_KW.observe(kw)
+    return {"predicted_kw": round(kw, 1), "risk_level": level, "model_version": MODEL_VERSION}
