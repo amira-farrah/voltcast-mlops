@@ -372,7 +372,8 @@
 ![alt text](image-61.png)
 
 ### Aline
--
+
+- I did my day 3 tasks on 26/12, my notes are under 26/12/2026
 
 
 ## 26/12/2026
@@ -1017,4 +1018,74 @@ I did my day 3 tasks on 26/12
 ![alt text](image-164.png)
 
 ### Aline
+- No project work for me on 30/12, my notes are under the next day
+
+## 31/12/2026
+
+### Amira
 -
+
+### Aline
+
+- I checked Amira's pull request #10 (Kubernetes): only the k8s folder, and the CI is green. I left a comment and merged it
+
+![alt text](aline-image-82.png)
+
+- Same for #11, the notebook with the exploration of the data and the first model
+
+![alt text](aline-image-83.png)
+
+- I did git pull on develop, now I have the k8s and notebooks folders on my PC
+
+![alt text](aline-image-84.png)
+
+- I created the branch projet-monitoring. Before installing prometheus-client I did a test install, it doesn't change our other libraries
+
+![alt text](aline-image-85.png)
+
+- Now the API counts its predictions by risk level, measures the time and keeps the predicted kW. All this is on a new page, /metrics. The answer of /predict didn't change
+
+![alt text](aline-image-86.png)(screenshot 5)
+
+- I added a 6th test for /metrics, and the 6 tests passed
+
+![alt text](aline-image-87.png)
+
+- I made the monitoring folder with 2 files: prometheus.yml (which page Prometheus reads, and how often) and grafana/datasource.yml (so Grafana finds Prometheus by itself)
+
+![alt text](aline-image-88.png)
+
+- I added Prometheus and Grafana in docker-compose.yml, so now one command starts 4 services
+
+![alt text](aline-image-89.png)
+
+![alt text](aline-image-90.png)
+
+- I made 20 rounds of test predictions, and I see them counted on the page /metrics
+
+![alt text](aline-image-91.png)
+
+- In Prometheus our API is UP, so it reads the numbers correctly
+
+![alt text](aline-image-92.png)
+
+- I opened Grafana and tested the connection: it already knows Prometheus, because of my datasource.yml
+
+![alt text](aline-image-93.png)
+
+- I made the dashboard VoltCast API with 3 panels: how many predictions per second for each risk level, the time of /predict, and if the API is up. I sent many test predictions to see the lines move
+
+![alt text](aline-image-94.png)
+
+- I exported the dashboard as a JSON file in monitoring/grafana, so we can import it again on another PC
+
+![alt text](aline-image-95.png)
+
+- I pushed my branch, the CI passed with the new test
+
+![alt text](aline-image-96.png)
+
+
+- I opened the pull request projet-monitoring to develop for Amira
+
+![alt text](aline-image-97.png)
