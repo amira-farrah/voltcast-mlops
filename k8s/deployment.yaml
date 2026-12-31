@@ -1,0 +1,49 @@
+# deployment.yaml - 2 copies of our API, health checks and limits (Lab 7, step 6)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: voltcast-api
+  namespace: voltcast
+spec:
+  replicas: 2                      # we want 2 identical Pods all the time
+  selector:
+    matchLabels:
+      app: voltcast-api            # the Deployment manages the Pods with this label
+  strategy:
+    type: RollingUpdate            # update one Pod after the other
+    rollingUpdate:
+      maxSurge: 1                  # at most 1 extra Pod during an update
+      maxUnavailable: 0            # never less than 2 ready Pods
+  template:
+    metadata:
+      labels:
+        app: voltcast-api          # same label as the selector
+    spec:
+      containers:
+        - name: api
+          image: voltcast-api:2.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: voltcast-config   # MODEL_URI comes from the ConfigMap
+          readinessProbe:               # can this Pod get requests?
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10     # time to load the model
+            periodSeconds: 5
+          livenessProbe:                # must this container be restarted?
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests:                   # reserved for the Pod
+              cpu: 100m
+              memory: 256Mi
+            limits:                     # maximum allowed
+              cpu: 500m
+              memory: 1Gi
