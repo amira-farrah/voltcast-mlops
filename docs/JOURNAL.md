@@ -1039,13 +1039,13 @@ I did my day 3 tasks on 26/12
 
 ![alt text](aline-image-84.png)
 
-- I created the branch projet-monitoring. Before installing prometheus-client I did a test install, it doesn't change our other libraries
+- I created the branch projet-monitoring. prometheus-client was already in my venv (version 0.27.0), so I only added it in requirements.txt
 
 ![alt text](aline-image-85.png)
 
 - Now the API counts its predictions by risk level, measures the time and keeps the predicted kW. All this is on a new page, /metrics. The answer of /predict didn't change
 
-![alt text](aline-image-86.png)(screenshot 5)
+![alt text](aline-image-86.png)
 
 - I added a 6th test for /metrics, and the 6 tests passed
 
