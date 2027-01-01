@@ -1023,7 +1023,7 @@ I did my day 3 tasks on 26/12
 ## 31/12/2026
 
 ### Amira
--
+- My work of 31/12 after midnight (end of Kubernetes and the notebook) is under 30/12, it was the same evening
 
 ### Aline
 
@@ -1089,3 +1089,22 @@ I did my day 3 tasks on 26/12
 - I opened the pull request projet-monitoring to develop for Amira
 
 ![alt text](aline-image-97.png)
+
+
+## 01/01/2027
+
+### Amira
+
+- I checked Aline's pull request #12 (Prometheus and Grafana): 8 files (app.py, test_ci.py, Jenkinsfile, docker-compose.yml, requirements.txt and the monitoring folder), no venv, model or token, and the 4 checks are green. I left a comment and merged it into develop (commit 94fa62d), so develop has the monitoring too
+
+![alt text](image-165.png)
+
+- After the merge, GitHub Actions ran on develop (CI #20) and it is green, so the image with the monitoring is published on GHCR.
+
+![alt text](image-166.png)
+
+
+### Aline
+
+-
+
