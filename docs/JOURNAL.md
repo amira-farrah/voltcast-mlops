@@ -1099,10 +1099,54 @@ I did my day 3 tasks on 26/12
 
 ![alt text](image-165.png)
 
-- After the merge, GitHub Actions ran on develop (CI #20) and it is green, so the image with the monitoring is published on GHCR.
+- After the merge, GitHub Actions ran on develop (CI #20) and it is green, so the image with the monitoring is published on GHCR
 
 ![alt text](image-166.png)
 
+- git pull origin develop in my work folder: my develop was 6 commits behind, now it is on 94fa62d (merge of #12). 16 files arrived: the k8s folder, the notebook, the monitoring folder, and the new app.py, test_ci.py, docker-compose.yml, Jenkinsfile and requirements.txt
+
+![alt text](image-167.png)
+
+
+- I wrote the README: the project, the data, the chain diagram, the results, the map of the repo, how to run each part, the CI/CD and the work split. The Preview of VS Code shows the diagram as boxes and arrows and the tables
+
+![alt text](image-168.png)
+
+![alt text](image-169.png)
+
+![alt text](image-170.png)
+
+- I wrote docs/REFLEXION.md: our choices and problems for each part (time split, metrics, runs, registry and API, drift, Docker, CI/CD, Jenkins, Kubernetes, monitoring) and what we would do next, with Aline's notes for her parts
+
+![alt text](image-171.png)
+
+![alt text](image-172.png)
+
+- In Source Control I staged only README.md and docs/REFLEXION.md
+
+![alt text](image-173.png)
+
+- I committed the 2 files with "Project: add README and reflection" and published projet-docs. Then I saw that REFLEXION.md was at the root and not in docs/ like the spec says, so I moved it with git mv and pushed again ("Project: move REFLEXION into docs")
+
+![alt text](image-174.png)
+
+- I opened the pull request #13 projet-docs -> develop "Project: add README and reflection" and asked Aline to check her sections. All checks passed
+
+![alt text](image-175.png)
+
+
+- I merged the pull request #13 into develop (commit 3ca7a5c), so develop now has the README and docs/REFLEXION.md. Aline reads her sections later on develop
+
+![alt text](image-176.png)
+
+
+- I made the slides of our presentation (9 slides) as a story: one hot evening in Tetouan (15 July 2017, 21:00) and how our project predicts the electricity the city needs
+- The slides show: what the project asked and what we did more (Kubernetes bonus, monitoring, drift check), the data, the model results, our chain from the csv to the API, the CI/CD, the drift and Kubernetes update, how we used Git, and the work split with our photos
+- I used simple fonts and drawings so the slides stay easy to follow in 5 minutes
+
+- I pulled projet-setup (already up to date) and put our slides in docs/VoltCast-presentation.pdf
+
+![alt text](image-177.png)
 
 ### Aline
 
