@@ -1,0 +1,8 @@
+# datasource.yml - tells Grafana where Prometheus is, so we don't do it by hand
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090    # prometheus = the name of the service
+    isDefault: true

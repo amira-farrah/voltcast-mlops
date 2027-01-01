@@ -23,7 +23,7 @@ pipeline {
             }
         }
 
-        // 3. the same 5 tests as in GitHub Actions
+        // 3. the same 6 tests as in GitHub Actions
         stage('Tests') {
             steps {
                 sh 'venv/bin/python -m pytest tests/test_ci.py -v --junitxml=report.xml'
