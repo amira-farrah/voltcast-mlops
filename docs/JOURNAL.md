@@ -1148,6 +1148,23 @@ I did my day 3 tasks on 26/12
 
 ![alt text](image-177.png)
 
+- I opened the pull request #14 to bring our journal and the slides PDF into develop (no conflict, 20 commits)
+
+![alt text](image-179.png)
+
+- All checks passed on #14 (tests and image), then I merged it into develop
+
+![alt text](image-180.png)
+
+- I opened and merged the pull request develop -> main "Project: version 1.0", so main now has the final version of our project
+
+![alt text](image-181.png)
+
+- I put the tag v1.0 on main (git tag -a v1.0) and pushed it, so our final version has a name on GitHub
+
+![alt text](image-182.png)
+
+
 ### Aline
 
 -
