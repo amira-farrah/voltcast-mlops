@@ -1,0 +1,9 @@
+# prometheus.yml - Prometheus reads the numbers of our API
+global:
+  scrape_interval: 5s        # it reads the page every 5 seconds
+
+scrape_configs:
+  - job_name: voltcast-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:8000"]    # api = the name of the service in docker-compose.yml

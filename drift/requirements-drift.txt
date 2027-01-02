@@ -1,0 +1,3 @@
+# libraries only for the drift part (not in the API image)
+# evidently 0.7.23 does not work with pandas 3, so we use the KS test of scipy
+scipy==1.18.1

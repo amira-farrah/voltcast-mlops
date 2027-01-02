@@ -1,0 +1,20 @@
+# python environment and cache (never in git)
+venv/
+__pycache__/
+.pytest_cache/
+
+# local mlflow files
+mlruns/
+mlartifacts/
+mlflow.db
+
+# models (too big, we rebuild them)
+api/model/
+*.pkl
+
+# secrets
+.env
+token.txt
+
+# drift report (big html page, rebuilt by detecter_derive.py)
+drift/*.html

@@ -1,0 +1,87 @@
+# ci.yml - our CI/CD pipeline (Lab 6)
+# at each push GitHub trains the model, runs the tests, then builds and scans the image
+name: CI VoltCast
+
+on:
+  push:
+    branches: ["develop", "projet-*"]
+  pull_request:
+    branches: ["develop"]
+
+jobs:
+  # 1. train the model and run the tests
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # same python version as our venv
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install the libraries
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Train the model
+        run: python ci/entrainer_ci.py
+
+      - name: Run the tests
+        run: python -m pytest tests/test_ci.py -v
+
+      # the model is not on GitHub, so we keep it for the next job
+      - name: Keep the model
+        uses: actions/upload-artifact@v4
+        with:
+          name: model
+          path: api/model/
+
+  # 2. build the image, scan it and publish it
+  image:
+    needs: tests          # if a test fails, we don't build the image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write     # to publish on GHCR
+    steps:
+      - uses: actions/checkout@v4
+
+      # get the model from the first job
+      - uses: actions/download-artifact@v4
+        with:
+          name: model
+          path: api/model
+
+      # GHCR wants the name in lowercase
+      - name: Prepare the image name
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "IMAGE=ghcr.io/$OWNER/voltcast-api" >> "$GITHUB_ENV"
+
+      - name: Build the image
+        run: docker build -f docker/Dockerfile -t $IMAGE:latest -t $IMAGE:${{ github.sha }} .
+
+      # Trivy looks for security problems, exit-code 0 = it only shows a report
+      # we use the full commit id because the old versions of this action were hacked
+      - name: Scan the image with Trivy
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          image-ref: ${{ env.IMAGE }}:latest
+          severity: CRITICAL,HIGH
+          exit-code: "0"
+
+      # we publish only from develop
+      - name: Log in to GHCR
+        if: github.ref == 'refs/heads/develop'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the image
+        if: github.ref == 'refs/heads/develop'
+        run: |
+          docker push $IMAGE:latest
+          docker push $IMAGE:${{ github.sha }}

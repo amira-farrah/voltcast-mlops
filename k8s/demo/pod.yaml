@@ -1,0 +1,15 @@
+# pod.yaml - one Pod by hand, only to test (Lab 7, step 4): nobody recreates it if it dies
+apiVersion: v1
+kind: Pod
+metadata:
+  name: voltcast-pod
+  namespace: voltcast
+  labels:
+    app: voltcast-api
+spec:
+  containers:
+    - name: api
+      image: voltcast-api:1.0
+      imagePullPolicy: IfNotPresent    # the image is already in the cluster
+      ports:
+        - containerPort: 8000
